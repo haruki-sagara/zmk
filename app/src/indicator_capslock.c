@@ -103,13 +103,12 @@ int zmk_indicator_capslock_set_brt(uint8_t brightness) {
 uint8_t zmk_indicator_capslock_get_brt() { return state.on ? state.brightness : 0; }
 
 static void polling_work_work_handler(struct k_work *work) {
-    if (zmk_hid_indicators_get_current_profile() == 2 ||
-        zmk_hid_indicators_get_current_profile() == 3 ||
-        zmk_hid_indicators_get_current_profile() == 7) {
+    // uConsole: this PWM drives the trackpad ring light. Keep it lit while the
+    // keyboard is powered instead of only while the host's Caps Lock LED is on
+    // (scroll mode still follows the host LEDs in main.c).
+    if (!zmk_indicator_capslock_is_on()) {
         zmk_indicator_capslock_set_brt(CONFIG_ZMK_INDICATOR_CAPSLOCK_BRT);
         zmk_indicator_capslock_on();
-    } else {
-        zmk_indicator_capslock_off();
     }
     k_work_reschedule(&polling_work, K_MSEC(50));
 }
